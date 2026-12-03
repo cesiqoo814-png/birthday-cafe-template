@@ -2,7 +2,7 @@
 // printed café goods (banner, menu, sleeves, photocards, polaroids, notes).
 import { canvas, tex, rnd } from './util.js';
 
-export const SCRIPT = '"Princess Sofia", cursive';
+export const SCRIPT = '"Princess Sofia", "PingFang SC", "Microsoft YaHei", cursive';
 export const CN = '-apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
 
 // white-on-black lace, for alphaMap: sheer base + rosettes + dotted net + scalloped hem
@@ -346,7 +346,7 @@ export function banner(p, name, date) {
   g.fillText(`Happy ${name} Day`, 760, 200, 780);
   g.font = `600 34px ${CN}`;
   g.fillStyle = p.accentDeep;
-  g.fillText(`${date}  ·  ${CT().cafe.toUpperCase()}  ·  生日快乐`, 760, 290);
+  g.fillText(`${date}  ·  ${CT().cafe.toUpperCase()}  ·  生日快乐`, 760, 290, 780);
   for (let i = 0; i < 40; i++) {
     g.fillStyle = i % 2 ? p.accent : p.aqua;
     g.beginPath();
@@ -375,7 +375,7 @@ export function menuBoard(p, name) {
   g.fillText('Menu', 256, 100);
   g.font = `500 22px ${CN}`;
   g.fillStyle = '#bfeee6';
-  g.fillText(`${name} 生日限定`, 256, 140);
+  g.fillText(`${name} 生日限定`, 256, 140, 446);
   const items = [
     [`${name} Latte`, '薄荷拿铁'],
     ['Mint Choco Cream', '薄荷巧克力奶霜'],
@@ -386,7 +386,7 @@ export function menuBoard(p, name) {
     const y = 230 + i * 110;
     g.font = `48px ${SCRIPT}`;
     g.fillStyle = '#ffffff';
-    g.fillText(en, 256, y);
+    g.fillText(en, 256, y, 446);
     g.font = `400 22px ${CN}`;
     g.fillStyle = '#d8efe9';
     g.fillText(zh, 256, y + 34);
@@ -412,8 +412,8 @@ export function sleeve(p, name) {
   g.font = `66px ${SCRIPT}`;
   g.textAlign = 'center';
   g.fillStyle = '#ffffff';
-  g.fillText(name, 128, 84);
-  g.fillText(name, 384, 84);
+  g.fillText(name, 128, 84, 230);
+  g.fillText(name, 384, 84, 230);
   g.fillStyle = p.soft;
   for (let x = 20; x < 512; x += 64) {
     g.beginPath();
@@ -433,7 +433,7 @@ export function photocard(i, name) {
   g.fillStyle = '#fff';
   g.shadowColor = 'rgba(0,0,0,.25)';
   g.shadowBlur = 6;
-  g.fillText(name, 18, 296);
+  g.fillText(name, 18, 296, 184);
   return tex(c);
 }
 
@@ -498,7 +498,32 @@ export function decal(text, w = 1024, h = 256) {
   g.fillStyle = 'rgba(255,255,255,.95)';
   g.shadowColor = 'rgba(255,255,255,.8)';
   g.shadowBlur = 6;
-  g.fillText(text, w / 2, h / 2);
+  g.fillText(text, w / 2, h / 2, w * 0.94);
+  return tex(c);
+}
+
+// Printed in the browser's font, so a nickname can contain Han characters or emoji.
+export function foilName(word, p) {
+  const c = canvas(1, 192);
+  const g = c.getContext('2d');
+  const font = `700 138px ${CN}`;
+  g.font = font;
+  c.width = Math.min(2048, Math.ceil(g.measureText(word).width) + 32);
+  g.font = font;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.lineJoin = 'round';
+  const shine = g.createLinearGradient(0, 28, 0, 160);
+  shine.addColorStop(0, '#fff');
+  shine.addColorStop(0.32, p.foil);
+  shine.addColorStop(0.52, '#fff');
+  shine.addColorStop(0.57, p.accentDeep);
+  shine.addColorStop(1, p.foil);
+  g.lineWidth = 3;
+  g.strokeStyle = p.accentDeep;
+  g.strokeText(word, c.width / 2, 99, c.width - 18);
+  g.fillStyle = shine;
+  g.fillText(word, c.width / 2, 99, c.width - 18);
   return tex(c);
 }
 
@@ -551,7 +576,7 @@ export function drawSlide(c, i, name) {
   g.font = `34px ${SCRIPT}`;
   g.fillStyle = '#fff';
   g.textAlign = 'left';
-  g.fillText(`${name} · memory ${index + 1}`, 20, 368);
+  g.fillText(`${name} · memory ${index + 1}`, 20, 368, 472);
   g.fillStyle = '#ff4d6d';
   g.beginPath();
   g.arc(486, 26, 9, 0, 7);

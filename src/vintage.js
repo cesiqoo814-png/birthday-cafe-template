@@ -320,7 +320,7 @@ export function cassette(p, parent, x, y, z, rx = 0, ry = 0, label = 'HAPPY BIRT
   cg.fillRect(0, 0, 256, 120);
   cg.fillStyle = '#2f3b37';
   cg.font = '600 22px Arial, sans-serif';
-  cg.fillText(label, 14, 34);
+  cg.fillText(label, 14, 34, 204);
   cg.beginPath();
   cg.arc(236, 26, 6, 0, 7);
   cg.fill();
@@ -434,7 +434,7 @@ function clockFace(p, size, peach, brand) {
   }
   if (brand) {
     g.font = `${size * 0.07}px Georgia, serif`;
-    g.fillText(brand, m, m * 0.62);
+    g.fillText(brand, m, m * 0.62, size * 0.5);
   }
   return tex(c);
 }

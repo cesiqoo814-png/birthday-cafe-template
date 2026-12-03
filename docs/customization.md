@@ -1,25 +1,25 @@
 # 把这间生咖改成你想送的礼物
 
-[回到模板首页](../README.md) · [打开示例店](https://cesiqoo814-png.github.io/birthday-cafe-template/)
+[回到模板首页](../README.md) · [逛原版示例](https://cesiqoo814-png.github.io/birthday-cafe-template/)
 
 先选一个称呼、一张照片，再写一封信。做到这三件事，你就能进店看到属于对方的东西了。其余站点都有可用的示例，想换多少由你决定。
 
 ## 1. 给店取名字
 
-文字集中在根目录的 [content.js](../content.js)。在 GitHub 网页上，打开自己那份文件，点铅笔即可编辑，点 **Commit changes** 保存。在本机用普通代码编辑器也可以。改引号里面的字，保留外面的英文引号、逗号和方括号。
+文字集中在根目录的 [content.js](../content.js)。在收礼人的本地副本里修改。使用普通文本，保留原有的引号、逗号和数组结构。
 
 | 找这个字段 | 写什么 | 示例 |
 | --- | --- | --- |
 | `name` | 你平时怎么称呼寿星。短称呼在招牌上更舒展 | 栗子 |
-| `cafe` | 店名，会出现在房间和卡背等位置 | 栗子的周末咖啡厅 |
+| `cafe` | 店名，会出现在房间和卡背等位置 | 栗子的周末生咖 |
 | `date` | 生日横幅上的日期或短语 | 08.16 或 TODAY ONLY |
 | `finale` | 逛完七站后显示的一句话 | 下次见面，再当面抱你一下。 |
 
-房间还配了三套颜色。点击示例对比，选好后把 `palette` 改成对应的英文值即可。[薄荷巧克力 · mintchoco](https://cesiqoo814-png.github.io/birthday-cafe-template/?pal=mintchoco) · [薄荷与薰衣草 · lavender](https://cesiqoo814-png.github.io/birthday-cafe-template/?pal=lavender) · [薄荷与丁香粉 · mintcore](https://cesiqoo814-png.github.io/birthday-cafe-template/?pal=mintcore)
+原版示例有三套配色。可以先点链接对比，选好后把 `palette` 改成对应的英文值即可。[薄荷巧克力 · mintchoco](https://cesiqoo814-png.github.io/birthday-cafe-template/?pal=mintchoco) · [薄荷与薰衣草 · lavender](https://cesiqoo814-png.github.io/birthday-cafe-template/?pal=lavender) · [薄荷与丁香粉 · mintcore](https://cesiqoo814-png.github.io/birthday-cafe-template/?pal=mintcore)
 
 ## 2. 对照店里位置放照片
 
-打开 [photos 文件夹](../photos)，逐个替换同名 JPG 即可。在 GitHub 网页上，进入自己仓库的 `photos`，选择 **Add file → Upload files**，拖入已经改好名的照片，点 **Commit changes**。也可以先在本机替换。照片主角尽量靠近中间，给头顶留一点空间；相框、小卡、胶片的开窗形状各不相同。
+在本地副本的 [photos 文件夹](../photos) 逐个替换同名 JPG。把原图留在项目外，导出面向网页的版本时去掉照片定位等元数据。照片主角尽量靠近中间，给头顶留一点空间；相框、小卡、胶片的开窗形状各不相同。
 
 | 在哪里看到 | 对应文件 | 构图参考 |
 | --- | --- | --- |

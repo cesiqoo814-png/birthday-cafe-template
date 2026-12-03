@@ -647,10 +647,10 @@ export function photoZone(p, root, name) {
   [
     ['HAPPY', '#1c1c1c'],
     ['B  DAY', p.accent],
-    [name.toUpperCase().slice(0, 8), '#1c1c1c'],
+    [name.toUpperCase(), '#1c1c1c'],
   ].forEach(([t, c], i) => {
     lgx.fillStyle = c;
-    lgx.fillText(t, 256, 92 + i * 112);
+    lgx.fillText(t, 256, 92 + i * 112, 468);
   });
   // the heart in B♥DAY, drawn (Arial Black has no heart glyph)
   {
@@ -733,7 +733,7 @@ export function photoZone(p, root, name) {
   fgx.textAlign = 'center';
   fgx.fillText('photo booth', 256, 110);
   fgx.font = `600 22px ${T.CN}`;
-  fgx.fillText(`${name} 的拍立得照片墙`, 256, 146);
+  fgx.fillText(`${name} 的拍立得照片墙`, 256, 146, 308);
   const front = new THREE.Shape();
   const fw2 = bw - 0.06,
     fh2 = bh - 0.06;
@@ -1056,33 +1056,45 @@ export function benefitsZone(p, root, name) {
         -0.34,
       ),
     );
-  // mylar letter balloons spelling her name, taped above the banner
-  const word = name.toUpperCase().slice(0, 8);
-  const foilM = std(p.foil, { metalness: 1, roughness: 0.2, envMapIntensity: 1.6 });
-  let lx = 0;
-  const letters = [];
-  for (const ch of word) {
-    const tg = new TextGeometry(ch, {
-      font: FONT,
-      size: 0.25,
-      depth: 0.03,
-      curveSegments: 8,
-      bevelEnabled: true,
-      bevelThickness: 0.035,
-      bevelSize: 0.022,
-      bevelSegments: 5,
-    });
-    tg.computeBoundingBox();
-    const w = tg.boundingBox.max.x - tg.boundingBox.min.x;
-    const m = mesh(tg, foilM, lx, 2.4, -0.36);
-    m.rotation.z = (letters.length % 2 ? 1 : -1) * 0.05;
-    g.add(m);
-    letters.push(m);
-    lx += w + 0.05;
+  // Helvetiker supplies the embossed letters; other scripts use a foil-printed sign.
+  const word = name.toUpperCase().trim();
+  const glyphs = Array.from(word);
+  if (word && glyphs.length <= 12 && glyphs.every((ch) => ch === ' ' || FONT.data.glyphs[ch]?.o)) {
+    const sign = group(g, 0, 2.4, -0.36);
+    const foil = std(p.foil, { metalness: 1, roughness: 0.2, envMapIntensity: 1.6 });
+    let x = 0;
+    for (const ch of glyphs) {
+      if (ch === ' ') {
+        x += 0.14;
+        continue;
+      }
+      const letter = new TextGeometry(ch, {
+        font: FONT,
+        size: 0.25,
+        depth: 0.03,
+        curveSegments: 8,
+        bevelEnabled: true,
+        bevelThickness: 0.035,
+        bevelSize: 0.022,
+        bevelSegments: 5,
+      });
+      letter.computeBoundingBox();
+      const bounds = letter.boundingBox;
+      const m = mesh(letter, foil, x - bounds.min.x, 0, 0);
+      m.rotation.z = (sign.children.length % 2 ? 1 : -1) * 0.05;
+      sign.add(m);
+      x += bounds.max.x - bounds.min.x + 0.05;
+    }
+    const width = x - 0.05;
+    sign.children.forEach((m) => { m.position.x -= width / 2; });
+    sign.scale.setScalar(Math.min(1, bw / width));
+  } else if (word) {
+    const map = T.foilName(word, p);
+    const aspect = map.image.width / map.image.height;
+    const height = Math.min(0.37, bw / aspect);
+    g.add(mesh(new THREE.PlaneGeometry(height * aspect, height),
+      std(0xffffff, { map, transparent: true, alphaTest: 0.08, roughness: 0.36 }), 0, 2.54, -0.345));
   }
-  letters.forEach((m) => {
-    m.position.x -= lx / 2;
-  });
   // pretty wall frames either side of the banner
   if (p.extras.vintage) {
     VT.print(g, -1.32, 1.78, -0.4, 0, 0.36, 0.5, VT.drawRomanticize(p)); // above the turntable corner

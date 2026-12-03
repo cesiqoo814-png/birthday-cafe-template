@@ -908,7 +908,7 @@ async function startRoom() {
   }
   const roomReady = furnishRoom();
   afterBlow = async () => {
-    if (!roomIsReady) sub.textContent = '正在点亮咖啡厅里的小角落…';
+    if (!roomIsReady) sub.textContent = '正在点亮生咖里的小角落…';
     try {
       await roomReady;
     } catch (_) {

@@ -32,7 +32,7 @@
     if (ov) return;
     ov = document.createElement('div');
     ov.className = 'ov';
-    ov.innerHTML = `<div class="ov-bg"></div><div class="ov-panel"><header class="ov-header"><button class="ov-close">← 回到咖啡厅</button><div class="ov-kicker"></div></header><canvas class="fx" aria-hidden="true"></canvas><div class="ov-body"></div></div>`;
+    ov.innerHTML = `<div class="ov-bg"></div><div class="ov-panel"><header class="ov-header"><button class="ov-close">← 回到生咖</button><div class="ov-kicker"></div></header><canvas class="fx" aria-hidden="true"></canvas><div class="ov-body"></div></div>`;
     document.body.appendChild(ov);
     panel = ov.querySelector('.ov-panel');
     body = ov.querySelector('.ov-body');
@@ -322,7 +322,8 @@
       photo = null,
       stopBurst;
     let closed = false,
-      cameraPending = false;
+      cameraRequest = null,
+      countdown = 0;
     const timers = [];
     el.innerHTML = `
       <p class="st-line">${escapeText(C.angel.title)}</p>
@@ -343,7 +344,7 @@
         <div class="out3">
           <div class="slot"></div>
           <div class="pola3" id="pola"><div class="shot" id="shot"></div><div class="cap">${escapeText(C.angel.caption)}</div></div>
-          <div class="empty-hint" id="print-hint">拍好的照片会从这里吐出来<br>可以贴贴纸，再挂到拍照区的照片墙上</div>
+          <div class="empty-hint" id="print-hint">拍好的照片会从这里吐出来<br>可以加贴纸，挂到这个浏览器的照片墙上</div>
           <div class="tray3" id="tray">${STICKERS.map((s, i) => `<button data-i="${i}" title="${s.n}">${s.svg}</button>`).join('')}</div>
           <div class="acts2" id="acts2"></div>
         </div>
@@ -374,36 +375,73 @@
       .forEach((b) => (b.onclick = () => setFilm(b.dataset.k)));
     setFilm(film);
     msg.style.background = 'linear-gradient(rgba(36,30,26,.21), rgba(36,30,26,.32)), ' + Photos.css('hero', 260, 260);
+    const startButton = $(msg, '#start-camera');
+    const snapButton = $(el, '#snap');
+    const prevSrc = document.createElement('canvas');
+    let raf = 0, lastPreview = -Infinity;
+
+    function releaseCamera() {
+      const wasInUse = cameraRequest || stream;
+      cameraRequest = null;
+      clearInterval(countdown);
+      countdown = 0;
+      count.textContent = '';
+      cancelAnimationFrame(raf);
+      raf = 0;
+      lastPreview = -Infinity;
+      if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+        stream = null;
+      }
+      vid.pause();
+      vid.srcObject = null;
+      if (!wasInUse) return;
+      live.getContext('2d').clearRect(0, 0, live.width, live.height);
+      prevSrc.getContext('2d').clearRect(0, 0, prevSrc.width, prevSrc.height);
+      if (!closed) {
+        msg.replaceChildren(startButton);
+        msg.style.display = '';
+        snapButton.disabled = false;
+      }
+    }
+    function releaseWhenHidden() {
+      if (document.hidden) releaseCamera();
+    }
+    document.addEventListener('visibilitychange', releaseWhenHidden);
+    window.addEventListener('pagehide', releaseCamera);
     async function startCam() {
-      if (closed || cameraPending || stream) return;
+      if (closed || document.hidden || cameraRequest || stream) return;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
         return camFail('这个浏览器不能直接打开摄像头');
-      cameraPending = true;
+      // Permission and video playback can both finish after this station has been left and reopened.
+      const request = {};
+      cameraRequest = request;
       msg.textContent = '正在打开摄像头……';
       try {
         const granted = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } },
           audio: false,
         });
-        if (closed) {
+        if (cameraRequest !== request || document.hidden) {
           granted.getTracks().forEach((track) => track.stop());
+          if (cameraRequest === request) releaseCamera();
           return;
         }
         stream = granted;
         vid.srcObject = stream;
         await vid.play();
-        if (closed || !stream) return;
+        if (cameraRequest !== request) return;
         const set = stream.getVideoTracks()[0].getSettings ? stream.getVideoTracks()[0].getSettings() : {};
         mirror = set.facingMode !== 'environment';
         msg.style.display = 'none';
+        snapButton.disabled = false;
         previewLoop();
-      } catch (e) {
-        if (stream) stream.getTracks().forEach((track) => track.stop());
-        stream = null;
-        vid.srcObject = null;
-        if (!closed) camFail('未能打开摄像头');
+      } catch {
+        if (cameraRequest !== request) return;
+        releaseCamera();
+        camFail('未能打开摄像头');
       } finally {
-        cameraPending = false;
+        if (cameraRequest === request) cameraRequest = null;
       }
     }
     function camFail(why) {
@@ -411,7 +449,7 @@
       $(msg, '#cambtn').onclick = () => $(el, '#filecam').click();
       $(el, '#snap').disabled = true;
     }
-    $(el, '#start-camera').onclick = startCam;
+    startButton.onclick = startCam;
     // capture → square crop → grade → print
     // square centre crop (mirrored for the front camera) — shared by finder and shutter
     function crop(srcEl, sw, sh, mirrorIt, S, into) {
@@ -432,11 +470,8 @@
     function fromSource(srcEl, sw, sh, mirrorIt) {
       return gradeInto(crop(srcEl, sw, sh, mirrorIt, 720), document.createElement('canvas'), film);
     }
-    const prevSrc = document.createElement('canvas');
-    let raf = 0;
-    let lastPreview = -Infinity;
     function previewLoop(time = 0) {
-      if (closed) return;
+      if (!stream || document.hidden) return;
       if (vid.readyState >= 2 && vid.videoWidth && time - lastPreview >= 45) {
         gradeInto(crop(vid, vid.videoWidth, vid.videoHeight, mirror, 240, prevSrc), live, film);
         lastPreview = time;
@@ -486,14 +521,19 @@
       let n = 3;
       count.textContent = n;
       beep(660);
-      const iv = setInterval(() => {
+      countdown = setInterval(() => {
+        if (document.hidden || !stream || !vid.videoWidth || vid.readyState < 2) {
+          releaseCamera();
+          return;
+        }
         n--;
         if (n > 0) {
           count.textContent = n;
           beep(660);
           return;
         }
-        clearInterval(iv);
+        clearInterval(countdown);
+        countdown = 0;
         count.textContent = '';
         shutterSound();
         flash.classList.remove('go');
@@ -502,7 +542,6 @@
         print(fromSource(vid, vid.videoWidth, vid.videoHeight, mirror));
         $(el, '#snap').disabled = false;
       }, 800);
-      timers.push(iv);
     }
     $(el, '#snap').onclick = snap;
     $(el, '#shut').onclick = snap;
@@ -688,14 +727,11 @@
     }
     return () => {
       closed = true;
-      vid.srcObject = null;
-      cancelAnimationFrame(raf);
-      timers.forEach((t) => {
-        clearTimeout(t);
-        clearInterval(t);
-      });
+      document.removeEventListener('visibilitychange', releaseWhenHidden);
+      window.removeEventListener('pagehide', releaseCamera);
+      releaseCamera();
+      timers.forEach(clearTimeout);
       flash.remove();
-      if (stream) stream.getTracks().forEach((t) => t.stop());
       if (stopBurst) stopBurst();
     };
   };
@@ -1162,7 +1198,7 @@
         <div class="card"><b id="note-author"></b><p id="note-message"></p><div class="st-actions"></div></div>
       </dialog>
       <small class="st-sub">轻点便签可放大</small>
-      <div class="compose" id="comp"><textarea id="ta" maxlength="60" placeholder="写一句话贴上去……"></textarea><button class="btn" id="stick">贴上去</button></div>
+      <div class="compose" id="comp"><textarea id="ta" maxlength="60" aria-label="新便签，仅保存在这个浏览器" placeholder="写一句话，只贴在这个浏览器里……"></textarea><button class="btn" id="stick">贴上去</button></div>
       <div class="st-actions" id="ea"></div>`;
     const wall = $(el, '#wall'),
       full = $(el, '#full'),
@@ -1294,7 +1330,7 @@
         setTimeout(
           () => {
             $(paper, '.sign').classList.add('on');
-            la.appendChild(btn('点亮整间咖啡厅', () => close(true)));
+            la.appendChild(btn('点亮整间生咖', () => close(true)));
           },
           2300 + ps.length * 1500,
         ),

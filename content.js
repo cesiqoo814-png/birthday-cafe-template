@@ -1,9 +1,9 @@
-// 从这里开始布置你的生日咖啡厅。每一项都有可直接试玩的示例。
+// 从这里开始布置你的生咖。每一项都有可直接试玩的示例。
 // 改文字时保留引号、逗号和方括号。换照片可以直接用同名 JPG 覆盖 photos/ 里的插画。
 // 如果上传 PNG 或 WebP，把下面对应的 src 改成实际文件名（含扩展名）。
 window.CONTENT = {
   name: 'You',                  // 寿星昵称，会出现在房间里的招牌和信封上
-  cafe: 'Birthday Café',        // 咖啡厅店名
+  cafe: '爱豆同款3D生咖',        // 生咖店名
   palette: 'mintchoco',         // 房间配色，可选 mintchoco、lavender、mintcore
   date: 'TODAY ONLY',           // 横幅上的日期或短句，例如 06.18
 
